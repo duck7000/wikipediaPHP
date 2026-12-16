@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 #############################################################################
 # wikipediaPHP                                  ed (github user: duck7000)  #
 # written by ed (github user: duck7000)                                     #
@@ -33,7 +35,7 @@ class Api
      * @param string $qid wikidata Qid
      * @return object|bool
      */
-    public function qidInfo($qid)
+    public function qidInfo(string $qid): object|bool
     {
         $url = $this->config->baseWikidataUrl;
         $url .= '/';
@@ -59,7 +61,7 @@ class Api
      * @param string $siteLanguage wikipedia site language
      * @return object|bool
      */
-    public function pageNameInfo($pageName, $siteLanguage)
+    public function pageNameInfo(string $pageName, string $siteLanguage): object|bool
     {
         $url = 'https://';
         $url .= $siteLanguage;
@@ -86,7 +88,7 @@ class Api
      * @param string $siteLanguage wikipedia site language
      * @return object|bool
      */
-    public function searchWikipedia($searchString, $siteLanguage)
+    public function searchWikipedia(string $searchString, string $siteLanguage): object|bool
     {
         $url = 'https://';
         $url .= $siteLanguage;
@@ -113,7 +115,7 @@ class Api
      * @param string $siteLanguage wikipedia site language
      * @return object|bool
      */
-    public function pageIdInfo($pageId, $siteLanguage)
+    public function pageIdInfo(string $pageId, string $siteLanguage): object|bool
     {
         $url = 'https://';
         $url .= $siteLanguage;
@@ -141,7 +143,7 @@ class Api
      * @param string $pageId wikipedia page id
      * @return object|bool
      */
-    public function sectionText($section, $siteLanguage, $pageId)
+    public function sectionText(string $section, string $siteLanguage, string $pageId): object|bool
     {
         $url = 'https://';
         $url .= $siteLanguage;
@@ -170,7 +172,7 @@ class Api
      * @return string|bool|\stdClass
      * @throws exception
      */
-    public function execRequest($url)
+    public function execRequest(string $url): object|bool
     {
         $request = new Request($url, $this->config);
         $request->sendRequest();
