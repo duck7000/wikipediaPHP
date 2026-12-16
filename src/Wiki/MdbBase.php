@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 #############################################################################
 # wikipediaPHP                                  ed (github user: duck7000)  #
 # written by ed (github user: duck7000)                                     #
@@ -16,7 +18,7 @@ namespace Wiki;
  */
 class MdbBase extends Config
 {
-    public $version = '1.0.0';
+    public string $version = '1.0.0';
 
     protected $config;
     protected $api;

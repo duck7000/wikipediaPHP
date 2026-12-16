@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 #############################################################################
 # wikipediaPHP                                  ed (github user: duck7000)  #
 # written by ed (github user: duck7000)                                     #
@@ -18,8 +20,8 @@ class Request
 {
     private $ch;
     private $page;
-    private $requestHeaders = array();
-    private $responseHeaders = array();
+    private array $requestHeaders = array();
+    private array $responseHeaders = array();
     private $config;
 
     /**
