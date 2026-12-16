@@ -69,32 +69,32 @@ class WikiContent extends MdbBase
         $sections = array();
         $pageTocData = $this->api->pageIdInfo($this->pageId, $siteLanguage);
         if (!empty($pageTocData)) {
-            if (isset($pageTocData->parse->tocdata->sections) &&
-                is_array($pageTocData->parse->tocdata->sections)
-               )
-            {
+            if (
+                isset($pageTocData->parse->tocdata->sections)
+                && is_array($pageTocData->parse->tocdata->sections)
+            ) {
                 $sections[0] = "0";
                 foreach ($pageTocData->parse->tocdata->sections as $section) {
-                    if (!isset($section->number) ||
-                        (int) $section->number != $section->number ||
-                        stripos($section->anchor, "External_links") !== false ||
-                        stripos($section->anchor, "Track_listing") !== false ||
-                        stripos($section->anchor, "Charts") !== false ||
-                        stripos($section->anchor, "Certifications") !== false ||
-                        stripos($section->anchor, "Notes") !== false ||
-                        stripos($section->anchor, "References") !== false ||
-                        stripos($section->anchor, "Bibliography") !== false ||
-                        stripos($section->anchor, "See_also") !== false ||
-                        stripos($section->anchor, "Release_history") !== false ||
-                        stripos($section->anchor, "Award") !== false ||
-                        stripos($section->anchor, "Accolade") !== false ||
-                        stripos($section->anchor, "Source") !== false ||
-                        stripos($section->anchor, "Further_reading") !== false
-                       )
-                    {
+                    if (
+                        !isset($section->number)
+                        || (int) $section->number != $section->number
+                        || stripos($section->anchor, "External_links") !== false
+                        || stripos($section->anchor, "Track_listing") !== false
+                        || stripos($section->anchor, "Charts") !== false
+                        || stripos($section->anchor, "Certifications") !== false
+                        || stripos($section->anchor, "Notes") !== false
+                        || stripos($section->anchor, "References") !== false
+                        || stripos($section->anchor, "Bibliography") !== false
+                        || stripos($section->anchor, "See_also") !== false
+                        || stripos($section->anchor, "Release_history") !== false
+                        || stripos($section->anchor, "Award") !== false
+                        || stripos($section->anchor, "Accolade") !== false
+                        || stripos($section->anchor, "Source") !== false
+                        || stripos($section->anchor, "Further_reading") !== false
+                    ) {
                         continue;
                     }
-                    $sections[] = isset($section->index) ? $section->index : null;
+                    $sections[] = $section->index ?? null;
                 }
                 return $sections;
             }
@@ -115,9 +115,9 @@ class WikiContent extends MdbBase
                 $returnData = $this->api->sectionText($sectionNumber, $siteLanguage, $this->pageId);
                 if (!empty($returnData)) {
                     $results[] = array(
-                        'title' => isset($returnData->parse->title) ? $returnData->parse->title : null,
-                        'pageid' => isset($returnData->parse->pageid) ? $returnData->parse->pageid : null,
-                        'text' => isset($returnData->parse->text->{'*'}) ? $returnData->parse->text->{'*'} : null
+                        'title' => $returnData->parse->title ?? null,
+                        'pageid' => $returnData->parse->pageid ?? null,
+                        'text' => $returnData->parse->text->{'*'} ?? null
                     );
                 }
             }
@@ -220,10 +220,10 @@ class WikiContent extends MdbBase
         @$dom->loadHTML('<?xml encoding="utf-8" ?>' . $textData);
         if (($divElements = $dom->getElementsByTagName('div'))) {
             foreach($divElements as $node) {
-                if (($element = $node->getAttribute('class')) !== false &&
-                    stripos($element, "mw-heading mw-heading2") === false
-                   )
-                {
+                if (
+                    ($element = $node->getAttribute('class')) !== false
+                    && stripos($element, "mw-heading mw-heading2") === false
+                ) {
                     continue;
                 }
                 if (($elementId = $node->getElementsByTagName('h2')->item(0)->getAttribute('id')) === false) {
@@ -239,25 +239,25 @@ class WikiContent extends MdbBase
                         }
                     }
                     // personel , Credits
-                    if (stripos($elementId, "Personnel") !== false ||
-                        stripos($elementId, "Credits") !== false ||
-                        stripos($elementId, "Tours") !== false ||
-                        stripos($elementId, "Band_members") !== false ||
-                        stripos($elementId, "Track_by_track") !== false ||
-                        stripos($elementId, "Discography") !== false
-                       )
-                    {
-                        if (!empty(trim(strip_tags($node->nodeValue))) &&
-                            ($node->nodeName === 'ul' || $node->nodeName === 'div')
-                           )
-                        {
+                    if (
+                        stripos($elementId, "Personnel") !== false
+                        || stripos($elementId, "Credits") !== false
+                        || stripos($elementId, "Tours") !== false
+                        || stripos($elementId, "Band_members") !== false
+                        || stripos($elementId, "Track_by_track") !== false
+                        || stripos($elementId, "Discography") !== false
+                    ) {
+                        if (
+                            !empty(trim(strip_tags($node->nodeValue)))
+                            && ($node->nodeName === 'ul' || $node->nodeName === 'div')
+                        ) {
                             if (stripos($node->getAttribute('class'), "mw-heading mw-heading3") === false) {
                                 if (!empty($node->getElementsByTagName('li'))) {
                                     foreach($node->getElementsByTagName('li') as $listItem) {
-                                        if (($liId = $listItem->getAttribute('id')) !== false &&
-                                            stripos($liId , "cite") !== false
-                                           )
-                                        {
+                                        if (
+                                            ($liId = $listItem->getAttribute('id')) !== false
+                                            && stripos($liId , "cite") !== false
+                                        ) {
                                             continue;
                                         }
                                         if (!empty(trim(strip_tags($listItem->nodeValue)))) {
@@ -276,10 +276,10 @@ class WikiContent extends MdbBase
                         }
                     } else {
                         // All other sections
-                        if (!empty(trim(strip_tags($node->nodeValue))) &&
-                            ($node->nodeName === 'p' || $node->nodeName === 'blockquote')
-                           )
-                        {
+                        if (
+                            !empty(trim(strip_tags($node->nodeValue)))
+                            && ($node->nodeName === 'p' || $node->nodeName === 'blockquote')
+                        ) {
                             $text[] = $this->cleanHtml($dom->saveHTML($node));
                             $this->wikiContent[$elementId] = $text;
                         }
