@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 #############################################################################
 # wikipediaPHP                                  ed (github user: duck7000)  #
 # written by ed (github user: duck7000)                                     #
@@ -17,6 +19,8 @@ namespace Wiki;
 class Search extends MdbBase
 {
 
+    protected $results = array();
+
     /**
      * @param Config $config OPTIONAL override default config
      */
@@ -30,26 +34,25 @@ class Search extends MdbBase
      * @param string $earchString input search query
      * @param array
      */
-    public function search($searchString, $siteLanguage = 'en'): array
+    public function search(string $searchString, string $siteLanguage = 'en'): array
     {
-        $results = array();
         $searchResults = $this->api->searchWikipedia($searchString, $siteLanguage);
         if (!empty($searchResults)) {
-            if (isset($searchResults->query->search) &&
-                is_array($searchResults->query->search) &&
-                count($searchResults->query->search) > 0
-               )
-            {
+            if (
+                isset($searchResults->query->search)
+                && is_array($searchResults->query->search)
+                && count($searchResults->query->search) > 0
+            ) {
                 foreach ($searchResults->query->search as $title) {
-                    $results[] = array(
-                        'title' => isset($title->title) ? $title->title : null,
-                        'pageId' => isset($title->pageid) ? $title->pageid : null,
-                        'description' => isset($title->snippet) ? $title->snippet : null
+                    $this->results[] = array(
+                        'title' => $title->title ?? null,
+                        'pageId' => $title->pageid ?? null,
+                        'description' => $title->snippet ?? null
                     );
                 }
             }
         }
-        return $results;
+        return $this->results;
     }
 
 }
