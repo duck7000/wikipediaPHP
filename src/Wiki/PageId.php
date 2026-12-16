@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 #############################################################################
 # wikipediaPHP                                  ed (github user: duck7000)  #
 # written by ed (github user: duck7000)                                     #
@@ -30,11 +32,11 @@ class PageId extends MdbBase
      * @param string $url FQDN e.g. https://www.wikidata.org/wiki/Q1970150
      * @return string|false
      */
-    public function wikiDataUrlToQid($wikidataUrl)
+    public function wikiDataUrlToQid(string $wikidataUrl): string|false
     {
         $wikidataUrlParts = parse_url(rtrim($wikidataUrl, "/"));
         $urlParts = explode('/', ltrim($wikidataUrlParts['path'], "/"));
-        return isset($urlParts[1]) ? $urlParts[1] : false;
+        return $urlParts[1] ?? false;
     }
 
     /**
@@ -42,16 +44,15 @@ class PageId extends MdbBase
      * @param string $qid wikidata Qid like Q12345
      * @return string|false
      */
-    public function qidToPageId($qid)
+    public function qidToPageId(string $qid): string|false
     {
         $data = $this->api->qidInfo($qid);
-        if (!empty($data) &&
-            $data->success == 1 &&
-            !empty($data->entities->$qid->sitelinks->enwiki->url)
-           )
-        {
-            $wikiUrl = $data->entities->$qid->sitelinks->enwiki->url;
-            $pageId = $this->urlToPageId($wikiUrl);
+        if (
+            !empty($data)
+            && $data->success == 1
+            && !empty($data->entities->$qid->sitelinks->enwiki->url)
+        ) {
+            $pageId = $this->urlToPageId($data->entities->$qid->sitelinks->enwiki->url);
             if (!empty($pageId)) {
                 return $pageId;
             }
@@ -65,7 +66,7 @@ class PageId extends MdbBase
      * @note $url can be for different languages e.g. en, fr, se etc
      * @return string|false
      */
-    public function urlToPageId($url)
+    public function urlToPageId(string $url): string|false
     {
         $parseUrlParts = parse_url(rtrim($url, "/"));
         $hostParts = explode('.', $parseUrlParts['host'], 2);
@@ -73,7 +74,10 @@ class PageId extends MdbBase
         $urlParts = explode('/', ltrim($parseUrlParts['path'], "/"), 2);
         if (!empty($urlParts[1])) {
             $pageNameInfo = $this->api->pageNameInfo($urlParts[1], $siteLanguage);
-            if (!empty($pageNameInfo) && isset($pageNameInfo->query->pages)) {
+            if (
+                !empty($pageNameInfo)
+                && isset($pageNameInfo->query->pages)
+            ) {
                 $pages = get_object_vars($pageNameInfo->query->pages);
                 if (is_array($pages)) {
                     $arrayKey = array_key_first($pages);
