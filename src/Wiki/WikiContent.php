@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 #############################################################################
 # wikipediaPHP                                  ed (github user: duck7000)  #
 # written by ed (github user: duck7000)                                     #
@@ -17,7 +19,7 @@ namespace Wiki;
 class WikiContent extends MdbBase
 {
     protected $pageId;
-    protected $wikiContent = array();
+    protected array $wikiContent = array();
 
     /**
      * @param Config $config OPTIONAL override default config
@@ -33,7 +35,7 @@ class WikiContent extends MdbBase
      * @param string $siteLanguage wikipedia site language
      * @return array
      */
-    public function getWikiContent($siteLanguage = 'en'): array
+    public function getWikiContent(string $siteLanguage = 'en'): array
     {
         $sectionsContent = $this->getSectionContent($siteLanguage);
         foreach ($sectionsContent as $key => $content) {
@@ -64,7 +66,7 @@ class WikiContent extends MdbBase
      *      Further_reading
      * @return array|false
      */
-    protected function getSections($siteLanguage)
+    protected function getSections(string $siteLanguage): array|false
     {
         $sections = array();
         $pageTocData = $this->api->pageIdInfo($this->pageId, $siteLanguage);
@@ -106,7 +108,7 @@ class WikiContent extends MdbBase
      * Get wikipedia content from pageId
      * @return array
      */
-    protected function getSectionContent($siteLanguage): array
+    protected function getSectionContent(string $siteLanguage): array
     {
         $results = array();
         $sectionNumbers = $this->getSections($siteLanguage);
@@ -131,7 +133,7 @@ class WikiContent extends MdbBase
      * @param string $firstContent content of first section
      * @return void
      */
-    protected function firstSectionSummary($firstContent)
+    protected function firstSectionSummary(string $firstContent): void
     {
         $dom = new \DOMDocument();
         @$dom->loadHTML('<?xml encoding="utf-8" ?>' . $firstContent);
@@ -153,10 +155,10 @@ class WikiContent extends MdbBase
     /**
      * Process first section infobox of wikipedia content
      * @param string $firstContent content of first section
-     * @param string $dom new instance of DOMDocument from firstSectionSummary()
+     * @param object $dom new instance of DOMDocument from firstSectionSummary()
      * @return void
      */
-    protected function firstSectionInfobox($dom)
+    protected function firstSectionInfobox(object $dom): void
     {
         $infoboxResults = array();
         if ($tableElements = $dom->getElementsByTagName('table')) {
@@ -214,7 +216,7 @@ class WikiContent extends MdbBase
      * @param string $textData input wikipedia html
      * @return void
      */
-    protected function procesWikipediaText($textData)
+    protected function procesWikipediaText(string $textData): void
     {
         $dom = new \DOMDocument();
         @$dom->loadHTML('<?xml encoding="utf-8" ?>' . $textData);
@@ -294,7 +296,7 @@ class WikiContent extends MdbBase
      * @param string $html input html
      * @return string
      */
-    protected function cleanHtml($html): string
+    protected function cleanHtml(string $html): string
     {
         $html = preg_replace('/<\s*style.+?<\s*\/\s*style.*?>/si', '', $html);
         $cleanTags =  trim(strip_tags($html));
